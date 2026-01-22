@@ -1,0 +1,17 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: yummary-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: yummary
+      MONGO_INITDB_ROOT_PASSWORD: yummary_dev_2024
+      MONGO_INITDB_DATABASE: yummary
+    ports:
+      - "27018:27017"
+    volumes:
+      - yummary_mongodb_data:/data/db
+      - ./docker/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+
+volumes:
+  yummary_mongodb_data:
