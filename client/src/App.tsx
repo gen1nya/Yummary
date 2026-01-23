@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { LoginPage, RegisterPage, HomePage } from './pages';
+import { LoginPage, RegisterPage, HomePage, RecipeFormPage } from './pages';
 import './i18n';
 import './App.css';
 
@@ -56,6 +56,22 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <HomePage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/recipe/new"
+        element={
+          <ProtectedRoute>
+            <RecipeFormPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/recipe/:id/edit"
+        element={
+          <ProtectedRoute>
+            <RecipeFormPage />
           </ProtectedRoute>
         }
       />

@@ -16,4 +16,10 @@ router.post('/refresh', refreshValidation, authController.refresh.bind(authContr
 // POST /api/auth/logout - Logout
 router.post('/logout', authController.logout.bind(authController));
 
+// GET /api/auth/check-email - Check if email is available
+router.get('/check-email', authController.checkEmail.bind(authController));
+
+// GET /api/auth/check-nickname - Check if nickname is available
+router.get('/check-nickname', authController.checkNickname.bind(authController));
+
 export default router;

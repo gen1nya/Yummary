@@ -1,14 +1,13 @@
-import { useState, FormEvent, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, type FormEvent, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { AxiosError } from 'axios';
+import { authApi } from '../api/auth';
 import type { ApiResponse } from '../types';
 import './AuthPages.css';
 
 export function RegisterPage() {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
   const { register, isLoading } = useAuth();
 
   const [email, setEmail] = useState('');
@@ -20,14 +19,106 @@ export function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({});
+  const [checkingNickname, setCheckingNickname] = useState(false);
+  const [checkingEmail, setCheckingEmail] = useState(false);
 
-  // Mark field as touched on blur
-  const handleBlur = (field: string) => {
-    setTouchedFields((prev) => ({ ...prev, [field]: true }));
-    validateField(field);
+  // Async error messages that should not be cleared by local validation
+  const emailExistsError = t('errors.EMAIL_EXISTS');
+  const nicknameExistsError = t('errors.NICKNAME_EXISTS');
+
+  // Check email availability
+  const checkEmailAvailability = async (emailValue: string) => {
+    if (!emailValue || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+      return;
+    }
+    setCheckingEmail(true);
+    try {
+      const response = await authApi.checkEmail(emailValue);
+      if (response.success && response.data && !response.data.available) {
+        setValidationErrors((prev) => ({ ...prev, email: emailExistsError }));
+      }
+    } catch {
+      // Ignore network errors for availability check
+    } finally {
+      setCheckingEmail(false);
+    }
   };
 
-  // Validate single field
+  // Check nickname availability
+  const checkNicknameAvailability = async (nicknameValue: string) => {
+    if (!nicknameValue || nicknameValue.length < 2 || nicknameValue.length > 30) {
+      return;
+    }
+    if (!/^[a-zA-Zа-яА-ЯёЁ0-9_-]+$/.test(nicknameValue)) {
+      return;
+    }
+    setCheckingNickname(true);
+    try {
+      const response = await authApi.checkNickname(nicknameValue);
+      if (response.success && response.data && !response.data.available) {
+        setValidationErrors((prev) => ({ ...prev, nickname: nicknameExistsError }));
+      }
+    } catch {
+      // Ignore network errors for availability check
+    } finally {
+      setCheckingNickname(false);
+    }
+  };
+
+  // Mark field as touched on blur and check availability
+  const handleBlur = async (field: string) => {
+    setTouchedFields((prev) => ({ ...prev, [field]: true }));
+
+    // Run local validation first
+    const errors = { ...validationErrors };
+    let hasLocalError = false;
+
+    if (field === 'email') {
+      if (!email) {
+        errors.email = t('validation.required');
+        hasLocalError = true;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errors.email = t('validation.invalidEmail');
+        hasLocalError = true;
+      } else if (errors.email !== emailExistsError) {
+        // Only delete if not an async error
+        delete errors.email;
+      }
+      setValidationErrors(errors);
+
+      // Check availability if local validation passed
+      if (!hasLocalError) {
+        await checkEmailAvailability(email);
+      }
+    } else if (field === 'nickname') {
+      if (!nickname) {
+        errors.nickname = t('validation.required');
+        hasLocalError = true;
+      } else if (nickname.length < 2) {
+        errors.nickname = t('validation.nicknameMin');
+        hasLocalError = true;
+      } else if (nickname.length > 30) {
+        errors.nickname = t('validation.nicknameMax');
+        hasLocalError = true;
+      } else if (!/^[a-zA-Zа-яА-ЯёЁ0-9_-]+$/.test(nickname)) {
+        errors.nickname = t('validation.nicknameInvalid');
+        hasLocalError = true;
+      } else if (errors.nickname !== nicknameExistsError) {
+        // Only delete if not an async error
+        delete errors.nickname;
+      }
+      setValidationErrors(errors);
+
+      // Check availability if local validation passed
+      if (!hasLocalError) {
+        await checkNicknameAvailability(nickname);
+      }
+    } else {
+      validateField(field);
+    }
+  };
+
+  // Validate single field (preserves async errors)
   const validateField = useCallback((field: string, value?: string) => {
     const errors = { ...validationErrors };
 
@@ -38,7 +129,8 @@ export function RegisterPage() {
           errors.email = t('validation.required');
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
           errors.email = t('validation.invalidEmail');
-        } else {
+        } else if (errors.email !== emailExistsError) {
+          // Only delete if not an async error
           delete errors.email;
         }
         break;
@@ -53,7 +145,8 @@ export function RegisterPage() {
           errors.nickname = t('validation.nicknameMax');
         } else if (!/^[a-zA-Zа-яА-ЯёЁ0-9_-]+$/.test(nicknameValue)) {
           errors.nickname = t('validation.nicknameInvalid');
-        } else {
+        } else if (errors.nickname !== nicknameExistsError) {
+          // Only delete if not an async error
           delete errors.nickname;
         }
         break;
@@ -87,7 +180,7 @@ export function RegisterPage() {
 
     setValidationErrors(errors);
     return Object.keys(errors).length === 0;
-  }, [email, password, confirmPassword, nickname, touchedFields, validationErrors, t]);
+  }, [email, password, confirmPassword, nickname, touchedFields, validationErrors, t, emailExistsError, nicknameExistsError]);
 
   // Handle password change with live validation after 8 chars
   const handlePasswordChange = (value: string) => {
@@ -171,6 +264,11 @@ export function RegisterPage() {
       return;
     }
 
+    // Check for any existing validation errors (including async ones)
+    if (Object.keys(validationErrors).length > 0) {
+      return;
+    }
+
     try {
       await register({
         email,
@@ -182,12 +280,16 @@ export function RegisterPage() {
           dataProcessing,
         },
       });
-      navigate('/');
-    } catch (err) {
-      if (err instanceof AxiosError && err.response?.data) {
-        const data = err.response.data as ApiResponse;
-        const errorCode = data.error?.code || 'UNKNOWN_ERROR';
-        setError(t(`errors.${errorCode}`, { defaultValue: data.error?.message || t('errors.UNKNOWN_ERROR') }));
+      // PublicRoute автоматически перенаправит на / после успешной регистрации
+    } catch (err: unknown) {
+      // Check for axios-like error structure (more robust than instanceof)
+      const axiosError = err as { response?: { data?: ApiResponse } };
+      if (axiosError?.response?.data?.error) {
+        const errorCode = axiosError.response.data.error.code || 'UNKNOWN_ERROR';
+        const errorMessage = axiosError.response.data.error.message;
+        setError(t(`errors.${errorCode}`, { defaultValue: errorMessage || t('errors.UNKNOWN_ERROR') }));
+      } else if (err instanceof Error) {
+        setError(err.message || t('errors.UNKNOWN_ERROR'));
       } else {
         setError(t('errors.NETWORK_ERROR'));
       }
@@ -213,7 +315,17 @@ export function RegisterPage() {
               type="email"
               id="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                // Clear async error when user types
+                if (validationErrors.email === emailExistsError) {
+                  setValidationErrors((prev) => {
+                    const newErrors = { ...prev };
+                    delete newErrors.email;
+                    return newErrors;
+                  });
+                }
+              }}
               onBlur={() => handleBlur('email')}
               placeholder="your@email.com"
               autoComplete="email"
@@ -230,7 +342,17 @@ export function RegisterPage() {
               type="text"
               id="nickname"
               value={nickname}
-              onChange={(e) => setNickname(e.target.value)}
+              onChange={(e) => {
+                setNickname(e.target.value);
+                // Clear async error when user types
+                if (validationErrors.nickname === nicknameExistsError) {
+                  setValidationErrors((prev) => {
+                    const newErrors = { ...prev };
+                    delete newErrors.nickname;
+                    return newErrors;
+                  });
+                }
+              }}
               onBlur={() => handleBlur('nickname')}
               placeholder="CoolChef123"
               autoComplete="username"
@@ -308,7 +430,7 @@ export function RegisterPage() {
             )}
           </div>
 
-          <button type="submit" className="auth-button" disabled={isLoading}>
+          <button type="submit" className="auth-button" disabled={isLoading || checkingEmail || checkingNickname}>
             {isLoading ? t('common.loading') : t('auth.registerButton')}
           </button>
         </form>

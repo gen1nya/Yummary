@@ -155,6 +155,70 @@ export class AuthController {
       });
     }
   }
+
+  async checkEmail(req: Request, res: Response<ApiResponse<{ available: boolean }>>) {
+    try {
+      const { email } = req.query;
+
+      if (!email || typeof email !== 'string') {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Email обязателен',
+          },
+        });
+      }
+
+      const available = await authService.checkEmailAvailable(email);
+
+      return res.status(200).json({
+        success: true,
+        data: { available },
+      });
+    } catch (error) {
+      console.error('Check email error:', error);
+      return res.status(500).json({
+        success: false,
+        error: {
+          code: 'INTERNAL_ERROR',
+          message: 'Внутренняя ошибка сервера',
+        },
+      });
+    }
+  }
+
+  async checkNickname(req: Request, res: Response<ApiResponse<{ available: boolean }>>) {
+    try {
+      const { nickname } = req.query;
+
+      if (!nickname || typeof nickname !== 'string') {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Nickname обязателен',
+          },
+        });
+      }
+
+      const available = await authService.checkNicknameAvailable(nickname);
+
+      return res.status(200).json({
+        success: true,
+        data: { available },
+      });
+    } catch (error) {
+      console.error('Check nickname error:', error);
+      return res.status(500).json({
+        success: false,
+        error: {
+          code: 'INTERNAL_ERROR',
+          message: 'Внутренняя ошибка сервера',
+        },
+      });
+    }
+  }
 }
 
 export const authController = new AuthController();

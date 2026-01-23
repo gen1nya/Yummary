@@ -137,6 +137,16 @@ export class AuthService {
     await RefreshToken.deleteMany({ userId });
   }
 
+  async checkEmailAvailable(email: string): Promise<boolean> {
+    const existing = await User.findOne({ email: email.toLowerCase() });
+    return !existing;
+  }
+
+  async checkNicknameAvailable(nickname: string): Promise<boolean> {
+    const existing = await User.findOne({ nickname });
+    return !existing;
+  }
+
   private async generateTokens(userId: string, email: string): Promise<{ accessToken: string; refreshToken: string }> {
     const accessPayload: IJwtPayload = {
       userId,

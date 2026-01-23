@@ -5,6 +5,7 @@ import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 import { config } from './config/index.js';
 import routes from './routes/index.js';
+import { seedDefaultData } from './seeds/defaultData.js';
 
 const app = express();
 
@@ -82,6 +83,9 @@ const startServer = async () => {
       dbName: config.mongodb.dbName,
     });
     console.log('Connected to MongoDB');
+
+    // Seed default data (categories, allergens, units)
+    await seedDefaultData();
 
     app.listen(config.port, () => {
       console.log(`Server running on port ${config.port}`);

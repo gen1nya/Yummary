@@ -1,5 +1,5 @@
-import { useState, FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { AxiosError } from 'axios';
@@ -8,7 +8,6 @@ import './AuthPages.css';
 
 export function LoginPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { login, isLoading } = useAuth();
 
   const [email, setEmail] = useState('');
@@ -26,7 +25,7 @@ export function LoginPage() {
 
     try {
       await login({ email, password });
-      navigate('/');
+      // PublicRoute автоматически перенаправит на / после успешного входа
     } catch (err) {
       // Handle AxiosError with response data
       if (err instanceof AxiosError && err.response?.data) {

@@ -1,0 +1,587 @@
+/* RecipeFormPage - Cozy Game style form */
+
+.recipe-form-page {
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg,
+      #a8e6cf 0%,
+      #88d8b0 35%,
+      #7fcdcd 70%,
+      #6ec6e6 100%);
+  font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+  padding-bottom: 2rem;
+}
+
+/* Header */
+.form-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: linear-gradient(175deg, #fffef8 0%, #f0faf5 100%);
+  border-bottom: 4px solid #88d8b0;
+  box-shadow:
+    0 2px 0 #c8e6d8,
+    0 4px 16px rgba(85, 139, 110, 0.15);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.back-button {
+  padding: 0.5rem 1rem;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #3d7a5a;
+  background: transparent;
+  border: 3px solid #c5e8d5;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.back-button:hover {
+  background: #eef8f3;
+  border-color: #6ec6a8;
+}
+
+.form-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #3d7a5a;
+  margin: 0;
+}
+
+/* Form */
+.recipe-form {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: linear-gradient(175deg, #fffef8 0%, #f0faf5 100%);
+  border-radius: 24px;
+  border: 4px solid #88d8b0;
+  box-shadow:
+    0 2px 0 #c8e6d8,
+    0 4px 0 #b0d9c8,
+    0 12px 40px rgba(85, 139, 110, 0.2);
+}
+
+.form-error {
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(135deg, #ffe5e5 0%, #ffd4d4 100%);
+  border: 3px solid #e6a9a4;
+  border-radius: 14px;
+  color: #c0392b;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group.half {
+  flex: 1;
+}
+
+.form-row {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #3d7a5a;
+  margin-bottom: 0.5rem;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  border: 3px solid #c5e8d5;
+  border-radius: 14px;
+  background: #f8fffc;
+  color: #2d5a4a;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: #6ec6a8;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(110, 198, 168, 0.2);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: #9dc5b5;
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* Input with suffix */
+.input-with-suffix {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.input-with-suffix .form-input {
+  flex: 1;
+}
+
+.input-suffix {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #6ba889;
+  white-space: nowrap;
+}
+
+/* Image preview */
+.image-preview {
+  margin-top: 0.75rem;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 3px solid #c5e8d5;
+  max-width: 300px;
+}
+
+.image-preview img {
+  width: 100%;
+  display: block;
+}
+
+/* Checkbox grid */
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.5rem;
+}
+
+.checkbox-grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  background: #f8fffc;
+  border: 2px solid #c5e8d5;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.checkbox-item:hover {
+  background: #eef8f3;
+  border-color: #6ec6a8;
+}
+
+.checkbox-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #4aba82;
+  cursor: pointer;
+}
+
+.checkbox-icon {
+  font-size: 1.1rem;
+}
+
+.checkbox-text {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #3d6b52;
+}
+
+.public-toggle {
+  background: linear-gradient(135deg, #fff4d9 0%, #ffe9b3 100%);
+  border-color: #e6d498;
+  padding: 0.8rem 1rem;
+}
+
+/* Ingredients */
+.ingredients-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ingredient-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.ingredient-name {
+  flex: 2;
+}
+
+.ingredient-amount {
+  flex: 0 0 100px;
+}
+
+.ingredient-unit {
+  flex: 0 0 120px;
+}
+
+/* Steps */
+.steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.step-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.step-number {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #d4f0e0 0%, #b8e6cc 100%);
+  border-radius: 50%;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #3d6b52;
+  margin-top: 0.5rem;
+}
+
+.step-text {
+  flex: 1;
+}
+
+/* Remove button */
+.remove-button {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 2px solid #e6a9a4;
+  border-radius: 8px;
+  color: #c0392b;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.remove-button:hover:not(:disabled) {
+  background: #ffe5e5;
+}
+
+.remove-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Add button */
+.add-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.6rem 1rem;
+  margin-top: 0.5rem;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #3d7a5a;
+  background: transparent;
+  border: 2px dashed #c5e8d5;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.add-button:hover {
+  background: #eef8f3;
+  border-color: #6ec6a8;
+}
+
+/* Tags */
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: #f8fffc;
+  border: 3px solid #c5e8d5;
+  border-radius: 14px;
+  min-height: 50px;
+}
+
+.tag-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.75rem;
+  background: linear-gradient(135deg, #fff4d9 0%, #ffe9b3 100%);
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #8b7355;
+}
+
+.tag-chip button {
+  background: none;
+  border: none;
+  color: #8b7355;
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0;
+  margin-left: 0.2rem;
+}
+
+.tag-chip button:hover {
+  color: #6b5540;
+}
+
+.tag-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.tag-input {
+  border: none;
+  background: transparent;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2d5a4a;
+  outline: none;
+  width: 120px;
+}
+
+.tag-input::placeholder {
+  color: #9dc5b5;
+}
+
+.add-tag-button {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #6dd5a0 0%, #4aba82 100%);
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.add-tag-button:hover {
+  transform: scale(1.1);
+}
+
+/* Nutrition */
+.nutrition-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.nutrition-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nutrition-item .form-input {
+  text-align: center;
+}
+
+.nutrition-label {
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #6ba889;
+}
+
+/* Form actions */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 3px dashed #c5e8d5;
+}
+
+.cancel-button {
+  padding: 0.8rem 1.5rem;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #3d7a5a;
+  background: transparent;
+  border: 3px solid #c5e8d5;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancel-button:hover {
+  background: #eef8f3;
+  border-color: #6ec6a8;
+}
+
+.save-button {
+  padding: 0.8rem 2rem;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(180deg, #6dd5a0 0%, #4aba82 50%, #3da070 100%);
+  border: none;
+  border-radius: 14px;
+  box-shadow:
+    0 3px 0 #2d8a5a,
+    0 5px 0 #257a4d,
+    0 6px 12px rgba(45, 138, 90, 0.3);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+  top: 0;
+}
+
+.save-button:hover:not(:disabled) {
+  top: -2px;
+  box-shadow:
+    0 5px 0 #2d8a5a,
+    0 7px 0 #257a4d,
+    0 10px 16px rgba(45, 138, 90, 0.35);
+}
+
+.save-button:active:not(:disabled) {
+  top: 2px;
+  box-shadow:
+    0 1px 0 #2d8a5a,
+    0 2px 0 #257a4d,
+    0 3px 8px rgba(45, 138, 90, 0.25);
+}
+
+.save-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Loading state */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  text-align: center;
+}
+
+.loading-state .loading-emoji {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.loading-state p {
+  color: #6ba889;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .form-header {
+    padding: 0.75rem 1rem;
+  }
+
+  .form-title {
+    font-size: 1.2rem;
+  }
+
+  .recipe-form {
+    margin: 1rem;
+    padding: 1.5rem;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .ingredient-row {
+    flex-wrap: wrap;
+  }
+
+  .ingredient-name {
+    flex: 1 0 100%;
+  }
+
+  .ingredient-amount,
+  .ingredient-unit {
+    flex: 1;
+  }
+
+  .nutrition-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .checkbox-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .cancel-button,
+  .save-button {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .checkbox-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nutrition-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -23,4 +23,18 @@ export const authApi = {
     const response = await apiClient.post<ApiResponse>('/auth/logout', { refreshToken });
     return response.data;
   },
+
+  checkEmail: async (email: string): Promise<ApiResponse<{ available: boolean }>> => {
+    const response = await apiClient.get<ApiResponse<{ available: boolean }>>('/auth/check-email', {
+      params: { email },
+    });
+    return response.data;
+  },
+
+  checkNickname: async (nickname: string): Promise<ApiResponse<{ available: boolean }>> => {
+    const response = await apiClient.get<ApiResponse<{ available: boolean }>>('/auth/check-nickname', {
+      params: { nickname },
+    });
+    return response.data;
+  },
 };
