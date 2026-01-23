@@ -1,6 +1,7 @@
 import { ComponentType } from 'react';
 import {
   GiBookCover,
+  GiCog,
   GiFruitBowl,
   GiHotMeal,
   GiFriedEggs,
@@ -38,6 +39,7 @@ import {
 const iconMap: Record<string, ComponentType> = {
   // Special icons
   GiBookCover,
+  GiCog,
   // Categories - map DB names to actual icons
   GiSalad: GiFruitBowl,
   GiHotMeal,

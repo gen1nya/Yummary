@@ -26,6 +26,38 @@ export class CategoryController {
     }
   }
 
+  // GET /api/categories/:id - Get category by ID
+  async getCategoryById(req: AuthRequest, res: Response<ApiResponse<ICategory>>) {
+    try {
+      const { id } = req.params;
+      const category = await categoryService.getCategoryById(id);
+
+      if (!category) {
+        return res.status(404).json({
+          success: false,
+          error: {
+            code: 'NOT_FOUND',
+            message: 'Категория не найдена',
+          },
+        });
+      }
+
+      return res.json({
+        success: true,
+        data: category,
+      });
+    } catch (error) {
+      console.error('Get category by ID error:', error);
+      return res.status(500).json({
+        success: false,
+        error: {
+          code: 'INTERNAL_ERROR',
+          message: 'Внутренняя ошибка сервера',
+        },
+      });
+    }
+  }
+
   // GET /api/categories/defaults - Get default categories only
   async getDefaultCategories(_req: AuthRequest, res: Response<ApiResponse<ICategory[]>>) {
     try {

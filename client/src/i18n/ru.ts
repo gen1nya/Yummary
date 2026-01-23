@@ -107,4 +107,14 @@ export const ru = {
     title: 'Категории',
     all: 'Все',
   },
+  book: {
+    tableOfContents: 'Оглавление',
+    welcomeText: 'Ты — авантюрист, охотящийся за вкусами. Собирай рецепты в книгу приключений и делись ими с друзьями!',
+    emptyCategory: 'Эта глава ждёт своих первых рецептов...',
+    startCollection: 'Начни коллекцию!',
+    recipeCount: 'рецептов',
+    recipeCountOne: 'рецепт',
+    recipeCountFew: 'рецепта',
+    backToContents: 'Оглавление',
+  },
 };

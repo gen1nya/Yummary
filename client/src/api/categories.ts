@@ -25,6 +25,11 @@ export const categoriesApi = {
     return response.data;
   },
 
+  getById: async (id: string): Promise<ApiResponse<Category>> => {
+    const response = await apiClient.get<ApiResponse<Category>>(`/categories/${id}`);
+    return response.data;
+  },
+
   create: async (data: { name: { ru: string; en: string }; icon: string; color?: string }): Promise<ApiResponse<Category>> => {
     const response = await apiClient.post<ApiResponse<Category>>('/categories', data);
     return response.data;

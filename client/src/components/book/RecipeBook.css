@@ -1,0 +1,138 @@
+/* Recipe Book Container */
+.recipe-book {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+
+  /* Parchment background */
+  background: linear-gradient(175deg,
+    #f8f4e8 0%,
+    #f0ebe0 50%,
+    #e8e0d0 100%
+  );
+
+  /* Book cover/border - desktop */
+  border: 6px solid #8b7355;
+  border-radius: 12px;
+
+  /* Shadow under the book */
+  box-shadow:
+    0 4px 0 #6d5a42,
+    0 8px 0 #5a4835,
+    0 12px 40px rgba(90, 70, 50, 0.4);
+
+  position: relative;
+  overflow: hidden;
+}
+
+/* Book spine effect - subtle vertical shadow in center */
+.recipe-book::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(139, 115, 85, 0.15) 30%,
+    rgba(139, 115, 85, 0.25) 50%,
+    rgba(139, 115, 85, 0.15) 70%,
+    transparent 100%
+  );
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Inner content area */
+.recipe-book-inner {
+  padding: 32px;
+  min-height: 400px;
+}
+
+/* Page texture overlay */
+.recipe-book::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(255,255,255,0.1) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(139, 115, 85, 0.05) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.recipe-book-inner {
+  position: relative;
+  z-index: 2;
+}
+
+/* ============================================
+   MOBILE STYLES (default - mobile first)
+   ============================================ */
+
+@media (max-width: 767px) {
+  .recipe-book {
+    /* Remove thick border on mobile */
+    border-width: 3px;
+    border-radius: 8px;
+    margin: 0 8px;
+
+    /* Lighter shadow */
+    box-shadow:
+      0 2px 0 #6d5a42,
+      0 4px 16px rgba(90, 70, 50, 0.3);
+  }
+
+  .recipe-book-inner {
+    padding: 20px 16px;
+    min-height: 300px;
+  }
+
+  /* Hide spine on mobile */
+  .recipe-book::before {
+    display: none;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 374px) {
+  .recipe-book {
+    margin: 0 4px;
+    border-width: 2px;
+  }
+
+  .recipe-book-inner {
+    padding: 16px 12px;
+  }
+}
+
+/* ============================================
+   TABLET STYLES
+   ============================================ */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .recipe-book {
+    max-width: 720px;
+    border-width: 5px;
+  }
+
+  .recipe-book-inner {
+    padding: 28px 24px;
+  }
+}
+
+/* ============================================
+   DESKTOP STYLES
+   ============================================ */
+
+@media (min-width: 1024px) {
+  .recipe-book {
+    max-width: 900px;
+  }
+
+  .recipe-book-inner {
+    padding: 32px;
+  }
+}

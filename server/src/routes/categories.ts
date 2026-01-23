@@ -10,6 +10,9 @@ router.get('/', optionalAuthMiddleware, categoryController.getCategories.bind(ca
 // GET /api/categories/defaults - Get default categories only
 router.get('/defaults', categoryController.getDefaultCategories.bind(categoryController));
 
+// GET /api/categories/:id - Get category by ID
+router.get('/:id', categoryController.getCategoryById.bind(categoryController));
+
 // POST /api/categories - Create custom category (requires auth)
 router.post('/', authMiddleware, categoryController.createCategory.bind(categoryController));
 

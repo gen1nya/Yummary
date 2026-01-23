@@ -1,0 +1,77 @@
+/* Book Header - decorative title for book pages */
+.book-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.book-header-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+}
+
+.book-header-icon {
+  font-size: 1.8rem;
+  color: #5a4a3a;
+}
+
+.book-header-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #5a4a3a;
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+/* Decorative lines around title */
+.book-header-decoration {
+  display: inline-block;
+  font-family: serif;
+  font-size: 1.2rem;
+  color: #a89070;
+  letter-spacing: 4px;
+  vertical-align: middle;
+}
+
+.book-header-decoration.left {
+  margin-right: 16px;
+}
+
+.book-header-decoration.right {
+  margin-left: 16px;
+}
+
+.book-header-subtitle {
+  font-size: 0.95rem;
+  color: #8b7355;
+  margin: 12px auto 0;
+  max-width: 400px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+/* Mobile */
+@media (max-width: 767px) {
+  .book-header {
+    margin-bottom: 20px;
+  }
+
+  .book-header-title {
+    font-size: 1.3rem;
+  }
+
+  .book-header-icon {
+    font-size: 1.5rem;
+  }
+
+  .book-header-decoration {
+    display: none;
+  }
+
+  .book-header-subtitle {
+    font-size: 0.85rem;
+    padding: 0 8px;
+  }
+}

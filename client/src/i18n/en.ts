@@ -107,4 +107,14 @@ export const en = {
     title: 'Categories',
     all: 'All',
   },
+  book: {
+    tableOfContents: 'Table of Contents',
+    welcomeText: 'You are an adventurer hunting for flavors. Collect recipes in your adventure book and share them with friends!',
+    emptyCategory: 'This chapter awaits its first recipes...',
+    startCollection: 'Start your collection!',
+    recipeCount: 'recipes',
+    recipeCountOne: 'recipe',
+    recipeCountFew: 'recipes',
+    backToContents: 'Contents',
+  },
 };

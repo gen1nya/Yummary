@@ -1,0 +1,120 @@
+/* Floating Action Button - always visible */
+.add-recipe-fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+
+  /* Button styling */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  /* 3D Button effect */
+  background: linear-gradient(180deg,
+    #6dd5a0 0%,
+    #4aba82 50%,
+    #3da070 100%
+  );
+  border: none;
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+
+  /* Shadow */
+  box-shadow:
+    0 4px 0 #2d8a5a,
+    0 6px 0 #257a4d,
+    0 8px 16px rgba(45, 138, 90, 0.4);
+
+  /* Typography */
+  color: white;
+  font-family: inherit;
+  cursor: pointer;
+
+  /* Transition */
+  transition: all 0.15s ease;
+}
+
+.add-recipe-fab:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #2d8a5a,
+    0 8px 0 #257a4d,
+    0 12px 20px rgba(45, 138, 90, 0.5);
+}
+
+.add-recipe-fab:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 2px 0 #2d8a5a,
+    0 3px 0 #257a4d,
+    0 4px 8px rgba(45, 138, 90, 0.3);
+}
+
+.fab-icon {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
+}
+
+.fab-label {
+  display: none;
+  font-size: 1rem;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* ============================================
+   DESKTOP - show label
+   ============================================ */
+
+@media (min-width: 768px) {
+  .add-recipe-fab {
+    border-radius: 16px;
+    width: auto;
+    height: auto;
+    padding: 16px 24px;
+  }
+
+  .fab-icon {
+    font-size: 1.5rem;
+  }
+
+  .fab-label {
+    display: block;
+  }
+}
+
+/* ============================================
+   MOBILE ADJUSTMENTS
+   ============================================ */
+
+@media (max-width: 767px) {
+  .add-recipe-fab {
+    bottom: 20px;
+    right: 20px;
+    width: 56px;
+    height: 56px;
+  }
+
+  .fab-icon {
+    font-size: 1.8rem;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 374px) {
+  .add-recipe-fab {
+    bottom: 16px;
+    right: 16px;
+    width: 52px;
+    height: 52px;
+  }
+
+  .fab-icon {
+    font-size: 1.6rem;
+  }
+}

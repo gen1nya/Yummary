@@ -16,10 +16,11 @@ app.use(cors({
   credentials: true,
 }));
 
-// Rate limiting
+// Rate limiting (higher limits in development)
+const isDev = config.nodeEnv === 'development';
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // 100 requests per windowMs
+  max: isDev ? 1000 : 100, // 1000 in dev, 100 in prod
   message: {
     success: false,
     error: {
@@ -30,10 +31,10 @@ const limiter = rateLimit({
 });
 app.use(limiter);
 
-// Auth rate limiting (stricter)
+// Auth rate limiting (stricter, but still relaxed in dev)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10, // 10 requests per windowMs
+  max: isDev ? 100 : 10, // 100 in dev, 10 in prod
   message: {
     success: false,
     error: {

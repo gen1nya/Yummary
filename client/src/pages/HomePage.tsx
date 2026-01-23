@@ -1,90 +1,90 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { recipesApi, type Recipe, type RecipeFilters } from '../api/recipes';
 import { categoriesApi, type Category } from '../api/categories';
-import { RecipeCard } from '../components/recipe';
+import { recipesApi } from '../api/recipes';
+import { RecipeBook, CategoryCard, CategoryGrid, AddRecipeFab } from '../components/book';
 import { Icon } from '../utils/iconMap';
 import './HomePage.css';
+
+interface CategoryWithCount extends Category {
+  recipeCount: number;
+}
 
 export function HomePage() {
   const { t, i18n } = useTranslation();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const lang = i18n.language as 'ru' | 'en';
 
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [categories, setCategories] = useState<CategoryWithCount[]>([]);
+  const [totalRecipes, setTotalRecipes] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
 
   const handleLogout = async () => {
     await logout();
   };
 
-  const fetchCategories = async () => {
-    try {
-      const response = await categoriesApi.getAll();
-      if (response.success && response.data) {
-        setCategories(response.data);
-      }
-    } catch (err) {
-      console.error('Failed to fetch categories:', err);
-    }
-  };
-
-  const fetchRecipes = async (filters: RecipeFilters = {}) => {
+  const fetchData = useCallback(async () => {
     setIsLoading(true);
-    setError(null);
     try {
-      const response = await recipesApi.getMyRecipes({
-        ...filters,
-        categoryId: selectedCategory || undefined,
-        search: searchQuery || undefined,
-        page,
-        limit: 12,
-      });
-      if (response.success && response.data) {
-        setRecipes(response.data.recipes);
-        setTotalPages(response.data.totalPages);
+      const [categoriesRes, recipesRes] = await Promise.all([
+        categoriesApi.getAll(),
+        recipesApi.getMyRecipes({ limit: 1 }),
+      ]);
+
+      if (categoriesRes.success && categoriesRes.data) {
+        const categoriesWithCount: CategoryWithCount[] = categoriesRes.data.map(cat => ({
+          ...cat,
+          recipeCount: 0,
+        }));
+
+        // Fetch recipe counts per category
+        const countsPromises = categoriesRes.data.map(cat =>
+          recipesApi.getMyRecipes({ categoryId: cat._id, limit: 1 })
+        );
+        const countsResults = await Promise.all(countsPromises);
+
+        countsResults.forEach((result, index) => {
+          if (result.success && result.data) {
+            categoriesWithCount[index].recipeCount = result.data.total;
+          }
+        });
+
+        setCategories(categoriesWithCount);
+      }
+
+      if (recipesRes.success && recipesRes.data) {
+        setTotalRecipes(recipesRes.data.total);
       }
     } catch (err) {
-      console.error('Failed to fetch recipes:', err);
-      setError(t('recipes.error'));
+      console.error('Failed to fetch data:', err);
     } finally {
       setIsLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchCategories();
   }, []);
 
+  // Refetch data when navigating back to this page
   useEffect(() => {
-    fetchRecipes();
-  }, [selectedCategory, searchQuery, page]);
+    fetchData();
+  }, [location.key, fetchData]);
 
   const handleCategoryClick = (categoryId: string | null) => {
-    setSelectedCategory(categoryId);
-    setPage(1);
-  };
-
-  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
-    setPage(1);
-  };
-
-  const handleRecipeClick = (recipe: Recipe) => {
-    navigate(`/recipe/${recipe._id}/edit`);
+    if (categoryId) {
+      navigate(`/category/${categoryId}`);
+    } else {
+      navigate('/category/all');
+    }
   };
 
   const handleAddRecipe = () => {
     navigate('/recipe/new');
+  };
+
+  const handleSettings = () => {
+    navigate('/settings');
   };
 
   return (
@@ -92,7 +92,10 @@ export function HomePage() {
       <header className="home-header">
         <h1 className="home-logo">Yummary</h1>
         <div className="home-user">
-          <span>{user?.nickname}</span>
+          <span className="user-name">{user?.nickname}</span>
+          <button onClick={handleSettings} className="settings-button" aria-label="Settings">
+            <Icon name="GiCog" className="settings-icon" />
+          </button>
           <button onClick={handleLogout} className="logout-button">
             {t('auth.logout')}
           </button>
@@ -100,114 +103,49 @@ export function HomePage() {
       </header>
 
       <main className="home-main">
-        <aside className="home-sidebar">
-          <div className="sidebar-section">
-            <h3 className="sidebar-title">{t('categories.title')}</h3>
-            <div className="category-list">
-              <button
-                className={`category-item ${selectedCategory === null ? 'active' : ''}`}
-                onClick={() => handleCategoryClick(null)}
-              >
-                <Icon name="GiBookCover" className="category-icon" />
-                <span className="category-name">{t('categories.all')}</span>
-              </button>
-              {categories.map((category) => (
-                <button
-                  key={category._id}
-                  className={`category-item ${selectedCategory === category._id ? 'active' : ''}`}
-                  onClick={() => handleCategoryClick(category._id)}
-                >
-                  <Icon name={category.icon} className="category-icon" />
-                  <span className="category-name">
-                    {category.name[lang] || category.name.en}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </aside>
+        {/* Desktop: Title above book */}
+        <h2 className="book-title-desktop">{t('book.tableOfContents')}</h2>
 
-        <div className="home-content">
-          <div className="content-header">
-            <h2 className="content-title">{t('recipes.myRecipes')}</h2>
-            <div className="content-actions">
-              <div className="search-box">
-                <span className="search-icon">🔍</span>
-                <input
-                  type="text"
-                  className="search-input"
-                  placeholder={t('recipes.searchPlaceholder')}
-                  value={searchQuery}
-                  onChange={handleSearch}
-                />
-              </div>
-              <button className="add-recipe-button" onClick={handleAddRecipe}>
-                <span className="add-icon">+</span>
-                {t('recipes.newPage')}
-              </button>
-            </div>
-          </div>
+        <RecipeBook>
+          {/* Mobile: Title inside book */}
+          <h2 className="book-title-mobile">{t('book.tableOfContents')}</h2>
 
           {isLoading ? (
             <div className="loading-state">
-              <span className="loading-emoji">🍳</span>
-              <p>{t('recipes.loading')}</p>
-            </div>
-          ) : error ? (
-            <div className="error-state">
-              <span className="error-emoji">😅</span>
-              <p>{error}</p>
-              <button className="retry-button" onClick={() => fetchRecipes()}>
-                {t('recipes.retry')}
-              </button>
-            </div>
-          ) : recipes.length === 0 ? (
-            <div className="empty-state">
-              <span className="empty-emoji">📖</span>
-              <h3>{t('recipes.noRecipes')}</h3>
-              <p>{t('recipes.noRecipesHint')}</p>
-              <button className="add-recipe-button large" onClick={handleAddRecipe}>
-                <span className="add-icon">+</span>
-                {t('recipes.addRecipe')}
-              </button>
+              <span className="loading-emoji">📖</span>
+              <p>{t('common.loading')}</p>
             </div>
           ) : (
             <>
-              <div className="recipes-grid">
-                {recipes.map((recipe) => (
-                  <RecipeCard
-                    key={recipe._id}
-                    recipe={recipe}
-                    onClick={() => handleRecipeClick(recipe)}
+              {/* Welcome text above categories, aligned left on desktop */}
+              <p className="welcome-text">{t('book.welcomeText')}</p>
+
+              <CategoryGrid>
+                <CategoryCard
+                  icon={<Icon name="GiBookCover" />}
+                  name={t('categories.all')}
+                  count={totalRecipes}
+                  onClick={() => handleCategoryClick(null)}
+                />
+                {categories.map((category) => (
+                  <CategoryCard
+                    key={category._id}
+                    icon={<Icon name={category.icon} />}
+                    name={category.name[lang] || category.name.en}
+                    count={category.recipeCount}
+                    onClick={() => handleCategoryClick(category._id)}
                   />
                 ))}
-              </div>
-
-              {totalPages > 1 && (
-                <div className="pagination">
-                  <button
-                    className="pagination-button"
-                    disabled={page === 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  >
-                    ←
-                  </button>
-                  <span className="pagination-info">
-                    {page} / {totalPages}
-                  </span>
-                  <button
-                    className="pagination-button"
-                    disabled={page === totalPages}
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  >
-                    →
-                  </button>
-                </div>
-              )}
+              </CategoryGrid>
             </>
           )}
-        </div>
+        </RecipeBook>
       </main>
+
+      <AddRecipeFab
+        onClick={handleAddRecipe}
+        label={t('recipes.addRecipe')}
+      />
     </div>
   );
 }

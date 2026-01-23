@@ -1,0 +1,105 @@
+/* Category Card - clickable category tile in table of contents */
+.category-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 16px;
+
+  /* Card background */
+  background: linear-gradient(180deg,
+    #fffef8 0%,
+    #f5f0e5 100%
+  );
+  border: 3px solid #c5b89a;
+  border-radius: 12px;
+
+  /* Interaction */
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  /* Reset button styles */
+  font-family: inherit;
+  outline: none;
+}
+
+.category-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(139, 115, 85, 0.3);
+  border-color: #a89070;
+}
+
+.category-card:active {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(139, 115, 85, 0.25);
+}
+
+.category-card:focus-visible {
+  outline: 3px solid #6ec6a8;
+  outline-offset: 2px;
+}
+
+/* Icon */
+.category-card-icon {
+  font-size: 2rem;
+  color: #5a4a3a;
+  line-height: 1;
+}
+
+/* Name */
+.category-card-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #5a4a3a;
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* Recipe count */
+.category-card-count {
+  font-size: 0.85rem;
+  color: #8b7355;
+  font-weight: 600;
+}
+
+/* ============================================
+   MOBILE STYLES
+   ============================================ */
+
+@media (max-width: 767px) {
+  .category-card {
+    padding: 16px 12px;
+    gap: 6px;
+    border-width: 2px;
+    border-radius: 10px;
+  }
+
+  .category-card-icon {
+    font-size: 1.6rem;
+  }
+
+  .category-card-name {
+    font-size: 0.85rem;
+  }
+
+  .category-card-count {
+    font-size: 0.75rem;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 374px) {
+  .category-card {
+    padding: 12px 8px;
+    gap: 4px;
+  }
+
+  .category-card-icon {
+    font-size: 1.4rem;
+  }
+
+  .category-card-name {
+    font-size: 0.8rem;
+  }
+}
